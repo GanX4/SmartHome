@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEXUS CORE - Smart Home Blynk Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;800&family=Bai+Jamjuree:wght@300;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 50% 50%, #0d1527 0%, #050914 100%);
+            --panel-bg: rgba(13, 22, 43, 0.45);
+            --panel-border: rgba(0, 242, 254, 0.15);
+            --cyan: #00f2fe;
+            --green: #00ff87;
+            --magenta: #ff007f;
+            --yellow: #fae813;
+            --text-main: #e2e8f0;
+            --text-sub: #7085a3;
+            --glow-cyan: drop-shadow(0 0 12px rgba(0, 242, 254, 0.6));
+            --glow-green: drop-shadow(0 0 12px rgba(0, 255, 135, 0.6));
+            --glow-magenta: drop-shadow(0 0 12px rgba(ff, 0, 127, 0.6));
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Bai Jamjuree', 'Orbitron', sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            color: var(--text-main);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Header Styles */
+        header {
+            width: 100%;
+            max-width: 1280px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 25px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            backdrop-filter: blur(10px);
+            margin-bottom: 25px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .logo-area h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 26px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            background: linear-gradient(45deg, var(--cyan), #4facfe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            filter: var(--glow-cyan);
+        }
+
+        .logo-area p {
+            font-size: 11px;
+            color: var(--text-sub);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .header-status {
+            display: flex;
+            gap: 15px;
+        }
+
+        .badge {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .badge.online {
+            border-color: rgba(0, 255, 135, 0.3);
+            color: var(--green);
+        }
+
+        .badge.online i {
+            animation: pulse 2s infinite;
+        }
+
+        /* Dashboard Grid Layout */
+        .dashboard-grid {
+            width: 100%;
+            max-width: 1280px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+        }
+
+        /* Card Base Setup */
+        .card {
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            border-radius: 24px;
+            padding: 25px;
+            backdrop-filter: blur(16px);
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(0, 242, 254, 0.4);
+            box-shadow: 0 12px 40px 0 rgba(0, 242, 254, 0.15);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .virtual-pin {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 3px;
+        }
+
+        .card-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            transition: all 0.3s ease;
+        }
+
+        .card-subtitle {
+            font-size: 13px;
+            color: var(--text-sub);
+            margin-bottom: 20px;
+        }
+
+        /* Toggle Switches */
+        .switch-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        .toggle-btn {
+            position: relative;
+            width: 65px;
+            height: 34px;
+            appearance: none;
+            background: #16223f;
+            border-radius: 20px;
+            outline: none;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .toggle-btn::before {
+            content: '';
+            position: absolute;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            top: 3px;
+            left: 3px;
+            background: #7085a3;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        /* Themes for specific cards */
+        .card-light.active .card-icon { color: var(--cyan); filter: var(--glow-cyan); background: rgba(0, 242, 254, 0.1); }
+        .card-light .toggle-btn:checked { background: var(--cyan); box-shadow: 0 0 15px rgba(0, 242, 254, 0.4); }
+        
+        .card-fan.active .card-icon { color: var(--green); filter: var(--glow-green); background: rgba(0, 255, 135, 0.1); }
+        .card-fan.active .fa-wind { animation: spin 1.5s linear infinite; }
+        .card-fan .toggle-btn:checked { background: var(--green); box-shadow: 0 0 15px rgba(0, 255, 135, 0.4); }
+
+        .card-siren.active .card-icon { color: var(--magenta); filter: var(--glow-magenta); background: rgba(255, 0, 127, 0.1); }
+        .card-siren.active .fa-bell { animation: wobble 0.5s ease infinite; }
+        .card-siren .toggle-btn:checked { background: var(--magenta); box-shadow: 0 0 15px rgba(255, 0, 127, 0.4); }
+
+        .card-auto.active .card-icon { color: var(--yellow); filter: drop-shadow(0 0 12px rgba(250, 232, 19, 0.6)); background: rgba(250, 232, 19, 0.1); }
+        .card-auto .toggle-btn:checked { background: var(--yellow); box-shadow: 0 0 15px rgba(250, 232, 19, 0.4); }
+
+        .toggle-btn:checked::before {
+            left: 34px;
+            background: #fff;
+        }
+
+        /* Slider/Weather Simulator Card */
+        .slider-wrapper {
+            margin-top: 15px;
+        }
+        
+        .value-display-large {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 46px;
+            font-weight: 800;
+            margin-bottom: 15px;
+            color: var(--text-main);
+        }
+
+        .custom-slider {
+            width: 100%;
+            height: 6px;
+            background: #16223f;
+            border-radius: 50px;
+            outline: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        .custom-slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--cyan);
+            box-shadow: 0 0 10px var(--cyan);
+            transition: transform 0.1s;
+        }
+
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+
+        /* System Status / Multi-State LED Card */
+        .status-pill-box {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .status-indicator-ring {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: 3px solid #16223f;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-bottom: 15px;
+            transition: all 0.4s;
+        }
+
+        .status-pill {
+            padding: 8px 14px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-sub);
+            transition: all 0.3s;
+        }
+
+        /* LED Status States */
+        .state-standby .status-indicator-ring { border-color: #7085a3; color: #7085a3; box-shadow: inset 0 0 10px rgba(112,133,163,0.2); }
+        .state-standby .pill-standby { background: rgba(112,133,163,0.15); border-color: #7085a3; color: #fff; }
+
+        .state-active .status-indicator-ring { border-color: var(--green); color: var(--green); filter: var(--glow-green); }
+        .state-active .pill-active { background: rgba(0,255,135,0.15); border-color: var(--green); color: #fff; }
+
+        .state-warning .status-indicator-ring { border-color: var(--yellow); color: var(--yellow); filter: drop-shadow(0 0 10px var(--yellow)); }
+        .state-warning .pill-warning { background: rgba(250,232,19,0.15); border-color: var(--yellow); color: #fff; }
+
+        .state-alert .status-indicator-ring { border-color: var(--magenta); color: var(--magenta); filter: var(--glow-magenta); animation: flash 1s infinite; }
+        .state-alert .pill-alert { background: rgba(255,0,127,0.2); border-color: var(--magenta); color: #fff; }
+
+        /* Gauges (Circular Progress Layout) */
+        .card-double-width {
+            grid-column: span 2;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .gauge-visual {
+            position: relative;
+            width: 130px;
+            height: 130px;
+        }
+
+        .gauge-visual svg {
+            width: 100%;
+            height: 100%;
+            transform: rotate(-90deg);
+        }
+
+        .gauge-visual circle {
+            width: 100%;
+            height: 100%;
+            fill: none;
+            stroke-width: 10;
+            stroke-linecap: round;
+        }
+
+        .gauge-bg-track {
+            stroke: #121d36;
+        }
+
+        .gauge-progress-bar {
+            stroke-dasharray: 377;
+            stroke-dashoffset: 377;
+            transition: stroke-dashoffset 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .card-humidity .gauge-progress-bar { stroke: url(#cyanGradient); }
+        .card-temp .gauge-progress-bar { stroke: url(#magentaGradient); }
+
+        .gauge-data {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .gauge-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .gauge-unit {
+            font-size: 11px;
+            color: var(--text-sub);
+            margin-top: 2px;
+        }
+
+        .gauge-info {
+            flex: 1;
+            padding-left: 30px;
+        }
+
+        .range-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+        @keyframes spin {
+            100% { transform: rotate(360deg); }
+        }
+        @keyframes wobble {
+            0%, 100% { transform: rotate(0); }
+            25% { transform: rotate(-15deg); }
+            75% { transform: rotate(15deg); }
+        }
+        @keyframes flash {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; filter: none; }
+        }
+
+        /* Responsive Layout */
+        @media (max-width: 1024px) {
+            .dashboard-grid { grid-template-columns: repeat(2, 1fr); }
+            .card-double-width { grid-column: span 2; }
+        }
+        @media (max-width: 600px) {
+            .dashboard-grid { grid-template-columns: 1fr; }
+            .card-double-width { grid-column: span 1; display: flex; flex-direction: column; text-align: center; }
+            .gauge-info { padding-left: 0; margin-top: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-area">
+            <h1>NEXUS CORE</h1>
+            <p>Smart Home Blynk Dashboard</p>
+        </div>
+        <div class="header-status">
+            <div class="badge online">
+                <i class="fa-solid fa-circle"></i> ONLINE
+            </div>
+            <div class="badge" style="font-family:'Orbitron';">
+                V0 - V7 ACTIVE
+            </div>
+        </div>
+    </header>
+
+    <div class="dashboard-grid">
+
+        <div class="card card-light" id="card-v0">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">LIGHT CONTROL</div>
+                    <div class="virtual-pin">Virtual Pin V0</div>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-lightbulb"></i></div>
+            </div>
+            <div class="card-subtitle">ไฟห้องนั่งเล่น</div>
+            <div class="switch-container">
+                <input type="checkbox" class="toggle-btn" id="switch-v0">
+            </div>
+        </div>
+
+        <div class="card card-fan" id="card-v1">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">FAN CONTROL</div>
+                    <div class="virtual-pin">Virtual Pin V1</div>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-wind"></i></div>
+            </div>
+            <div class="card-subtitle">พัดลมระบายอากาศ</div>
+            <div class="switch-container">
+                <input type="checkbox" class="toggle-btn" id="switch-v1">
+            </div>
+        </div>
+
+        <div class="card card-siren" id="card-v2">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">SIREN SWITCH</div>
+                    <div class="virtual-pin">Virtual Pin V2</div>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-bell"></i></div>
+            </div>
+            <div class="card-subtitle">ระบบไซเรนแจ้งเตือน</div>
+            <div class="switch-container">
+                <input type="checkbox" class="toggle-btn" id="switch-v2">
+            </div>
+        </div>
+
+        <div class="card card-auto" id="card-v3">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">AUTO MODE</div>
+                    <div class="virtual-pin">Virtual Pin V3</div>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-robot"></i></div>
+            </div>
+            <div class="card-subtitle">โหมดอัตโนมัติ (อิงตามความร้อน)</div>
+            <div class="switch-container">
+                <input type="checkbox" class="toggle-btn" id="switch-v3">
+            </div>
+        </div>
+
+        <div class="card" id="card-v4">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">WEATHER SIMULATOR</div>
+                    <div class="virtual-pin">Virtual Pin V4</div>
+                </div>
+                <div class="card-icon" style="color:var(--cyan);"><i class="fa-solid fa-cloud-sun"></i></div>
+            </div>
+            <div class="card-subtitle">จำลองระดับอุณหภูมิห้อง</div>
+            <div class="slider-wrapper">
+                <div class="value-display-large" id="slider-val">25</div>
+                <input type="range" min="0" max="100" value="25" class="custom-slider" id="slider-v4">
+            </div>
+        </div>
+
+        <div class="card state-standby" id="card-v5">
+            <div class="card-header">
+                <div>
+                    <div class="card-title">SYSTEM STATUS</div>
+                    <div class="virtual-pin">Virtual Pin V5</div>
+                </div>
+                <div class="card-icon"><i class="fa-solid fa-microchip"></i></div>
+            </div>
+            <div class="status-indicator-ring" id="led-icon">
+                <i class="fa-solid fa-power-off"></i>
+            </div>
+            <div class="status-pill-box">
+                <div class="status-pill pill-standby">SYSTEM STANDBY</div>
+                <div class="status-pill pill-active">ACTIVE</div>
+                <div class="status-pill pill-warning">WARNING</div>
+                <div class="status-pill pill-alert">ALERT</div>
+            </div>
+        </div>
+
+        <svg style="width:0; height:0; position:absolute;">
+            <defs>
+                <linearGradient id="cyanGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#00f2fe" />
+                    <stop offset="100%" stop-color="#4facfe" />
+                </linearGradient>
+                <linearGradient id="magentaGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#ff007f" />
+                    <stop offset="100%" stop-color="#7928ca" />
+                </linearGradient>
+            </defs>
+        </svg>
+
+        <div class="card card-double-width card-humidity">
+            <div class="gauge-visual">
+                <svg>
+                    <circle class="gauge-bg-track" cx="65" cy="65" r="60"></circle>
+                    <circle class="gauge-progress-bar" id="gauge-v6" cx="65" cy="65" r="60"></circle>
+                </svg>
+                <div class="gauge-data">
+                    <div class="gauge-number" style="color:var(--cyan);" id="val-v6">72</div>
+                    <div class="gauge-unit">%</div>
+                </div>
+            </div>
+            <div class="gauge-info">
+                <div class="card-title">HUMIDITY</div>
+                <div class="virtual-pin">Virtual Pin V6</div>
+                <div class="card-subtitle" style="margin-bottom:0; margin-top:5px;">ปริมาณความชื้นในอากาศ</div>
+                <div class="range-status" style="color:var(--green);">
+                    <div class="dot" style="background:var(--green);"></div> NORMAL RANGE
+                </div>
+            </div>
+        </div>
+
+        <div class="card card-double-width card-temp">
+            <div class="gauge-visual">
+                <svg>
+                    <circle class="gauge-bg-track" cx="65" cy="65" r="60"></circle>
+                    <circle class="gauge-progress-bar" id="gauge-v7" cx="65" cy="65" r="60"></circle>
+                </svg>
+                <div class="gauge-data">
+                    <div class="gauge-number" style="color:var(--magenta);" id="val-v7">25</div>
+                    <div class="gauge-unit">°C</div>
+                </div>
+            </div>
+            <div class="gauge-info">
+                <div class="card-title">TEMPERATURE</div>
+                <div class="virtual-pin">Virtual Pin V7</div>
+                <div class="card-subtitle" style="margin-bottom:0; margin-top:5px;">อุณหภูมิห้องปัจจุบัน</div>
+                <div class="range-status" id="temp-status-text" style="color:var(--green);">
+                    <div class="dot" id="temp-status-dot" style="background:var(--green);"></div> NORMAL TEMP
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ดึง Element ต่างๆ มารอไว้
+        const switchV0 = document.getElementById('switch-v0');
+        const switchV1 = document.getElementById('switch-v1');
+        const switchV2 = document.getElementById('switch-v2');
+        const switchV3 = document.getElementById('switch-v3');
+        const sliderV4 = document.getElementById('slider-v4');
+        
+        const cardV0 = document.getElementById('card-v0');
+        const cardV1 = document.getElementById('card-v1');
+        const cardV2 = document.getElementById('card-v2');
+        const cardV3 = document.getElementById('card-v3');
+        const cardV5 = document.getElementById('card-v5');
+        
+        const sliderVal = document.getElementById('slider-val');
+        const valV6 = document.getElementById('val-v6');
+        const valV7 = document.getElementById('val-v7');
+        
+        const gaugeV6 = document.getElementById('gauge-v6');
+        const gaugeV7 = document.getElementById('gauge-v7');
+        const ledIcon = document.getElementById('led-icon');
+        
+        const tempStatusDot = document.getElementById('temp-status-dot');
+        const tempStatusText = document.getElementById('temp-status-text');
+
+        // ฟังก์ชันคำนวณเส้นรอบวงวงกลม Gauge (Radius = 60, เส้นรอบวงคือ 2 * PI * 60 = 377)
+        function updateGauge(gaugeElement, value) {
+            const circumference = 377;
+            const offset = circumference - (value / 100) * circumference;
+            gaugeElement.style.strokeDashoffset = offset;
+        }
+
+        // ฟังก์ชันอัปเดตสไตล์ของตัว Card เปิด/ปิดไฟ-พัดลม
+        function handleSwitchEffect(switchElement, cardElement) {
+            if(switchElement.checked) {
+                cardElement.classList.add('active');
+            } else {
+                cardElement.classList.remove('active');
+            }
+        }
+
+        // ผูก Event Listener เมื่อผู้ใช้เปิดปิดสวิตช์มือ
+        switchV0.addEventListener('change', () => handleSwitchEffect(switchV0, cardV0));
+        switchV2.addEventListener('change', () => handleSwitchEffect(switchV2, cardV2));
+        
+        switchV1.addEventListener('change', () => {
+            // ถ้าเปิดโหมดออโต้ทิ้งไว้ จะไม่ยอมให้กดสวิตช์พัดลมด้วยมือ (ล็อกปุ่ม)
+            if(switchV3.checked) {
+                switchV1.checked = !switchV1.checked; // ดีดสวิตช์กลับ
+                alert("กรุณาปิดระบบ AUTO MODE ก่อนควบคุมพัดลมด้วยมือ");
+                return;
+            }
+            handleSwitchEffect(switchV1, cardV1);
+        });
+
+        switchV3.addEventListener('change', () => {
+            handleSwitchEffect(switchV3, cardV3);
+            runLogicEngine(); // คำนวณตรรกะใหม่ทันทีเมื่อสลับโหมด
+        });
+
+        // ฟังก์ชันลอจิกอัจฉริยะ (จำลองการทำงานเหมือนเขียนโค้ดลงบอร์ด)
+        function runLogicEngine() {
+            const currentTemp = parseInt(sliderV4.value);
+            
+            // 1. ส่งค่าจำลองจาก Slider (V4) วิ่งลงเกจ อุณหภูมิ (V7) แบบเรียลไทม์
+            sliderVal.innerText = currentTemp;
+            valV7.innerText = currentTemp;
+            updateGauge(gaugeV7, currentTemp);
+
+            // 2. ปรับการเตือนภัยสถานะอุณหภูมิที่เกจขวาล่าง
+            if (currentTemp >= 35) {
+                tempStatusText.style.color = 'var(--magenta)';
+                tempStatusDot.style.background = 'var(--magenta)';
+                tempStatusText.innerHTML = '<div class="dot" style="background:var(--magenta)"></div> HIGH TEMP';
+            } else {
+                tempStatusText.style.color = 'var(--green)';
+                tempStatusDot.style.background = 'var(--green)';
+                tempStatusText.innerHTML = '<div class="dot" style="background:var(--green)"></div> NORMAL TEMP';
+            }
+
+            // 3. ถ้าเปิดระบบ AUTO MODE (V3)
+            if (switchV3.checked) {
+                if (currentTemp >= 35) {
+                    // ร้อนเกินเกณฑ์ -> พัดลมทำงานอัตโนมัติ (V1), บอร์ดติดสถานะ ALERT (V5)
+                    switchV1.checked = true;
+                    cardV1.classList.add('active');
+                    
+                    cardV5.className = "card state-alert";
+                    ledIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+                } else if (currentTemp >= 30) {
+                    // อุ่นๆ -> พัดลมยังไม่ติด แต่บอร์ดเริ่มเตือน WARNING
+                    switchV1.checked = false;
+                    cardV1.classList.remove('active');
+                    
+                    cardV5.className = "card state-warning";
+                    ledIcon.innerHTML = '<i class="fa-solid fa-radiation"></i>';
+                } else {
+                    // อากาศเย็นสบาย -> พัดลมดับ บอร์ดขึ้นสถานะ ACTIVE สีเขียว
+                    switchV1.checked = false;
+                    cardV1.classList.remove('active');
+                    
+                    cardV5.className = "card state-active";
+                    ledIcon.innerHTML = '<i class="fa-solid fa-square-check"></i>';
+                }
+            } else {
+                // ถ้าปิดระบบ Auto Mode -> คืนค่าสถานะกล่อง LED ไปเป็น STANDBY สีเทา
+                cardV5.className = "card state-standby";
+                ledIcon.innerHTML = '<i class="fa-solid fa-power-off"></i>';
+            }
+        }
+
+        // ผูก Event ดักจับทุกครั้งที่ใช้นิ้วเลื่อนสไลด์
+        sliderV4.addEventListener('input', runLogicEngine);
+
+        // สั่งให้ระบบเตรียมค่า Gauge เริ่มต้นให้สวยงามตั้งแต่เปิดเว็บครั้งแรก
+        updateGauge(gaugeV6, 72); // ล็อกระดับความชื้นจำลองไว้ที่ 72%
+        runLogicEngine();
+    </script>
+</body>
+</html>
